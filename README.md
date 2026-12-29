@@ -48,6 +48,12 @@ folder of its own, and point your BBS at it:
 **Upgrading from 1.0:** replace the program. Points, saved games and matches in
 progress carry over.
 
+## What's new in 2.0.1
+
+- **Synchronet sysops can install it with one command**: the package now has an
+  `install-xtrn.ini`. See [the install guide](docs/INSTALLATION.md). Thanks to Rob Swindell for
+  suggesting it.
+
 ## What's new in 2.0
 
 - New HD, 24-bit and 256-color boards, music, sounds and mouse.
