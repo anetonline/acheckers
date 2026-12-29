@@ -1,4 +1,5 @@
 /* A caller without a screen, for tests/test_net.py: net_caller NAME COMMAND...  in a door's folder.
+ * A file named gate: from move 6 on it becomes "at", and the caller holds that move until "at" is gone; a refused move leaves "refused".
  *   offer WHO COLOR(r/b) | accept | play (to the end, any moves) | points | list */
 #include "brain.h"
 #include "net.h"
@@ -34,7 +35,7 @@ int main(int argc, char **argv)
             printf("accept %d\n", ok);
         } else if (!strcmp(argv[k], "play")) {
             char id[40] = "";
-            uint64_t end = term_now() + 120000;
+            uint64_t end = term_now() + 400000;
             int refused = 0;
             while (term_now() < end) {
                 if (!id[0]) { n = net_list(&a); for (i = 0; i < n; i++) if (a[i].state == MATCH_ON) strcpy(id, a[i].id); free(a); if (!id[0]) { term_sleep(50); continue; } net_live(1, id); }
@@ -44,7 +45,8 @@ int main(int argc, char **argv)
                     CkMove l[CK_MAX_MOVES]; char t[64];
                     term_sleep(80);
                     n = ck_moves(&g.b, l, CK_MAX_MOVES); ck_move_text(&l[rand() % n], t, sizeof t);
-                    if (!match_move(id, m.side, g.n, t)) { refused++; term_sleep(200); }
+                    if (g.n >= 10 && !rename("gate", "at")) while (!access("at", F_OK) && term_now() < end) term_sleep(20);
+                    if (!match_move(id, m.side, g.n, t)) { FILE *f = fopen("refused", "w"); if (f) fclose(f); refused++; term_sleep(200); }
                 } else term_sleep(20);
             }
             n = match_game(&m, &g); printf("over %d why %d winner %d side %d plies %d points %d refused %d\n", m.state == MATCH_DONE && n, m.why, m.winner, m.side, g.n, m.points, refused);

@@ -14,12 +14,17 @@ with tempfile.TemporaryDirectory() as top:
     run = lambda b, *a: subprocess.Popen([EXE, *a], cwd=f'{top}/{b}', stdout=subprocess.PIPE, text=True)
     want = {'Ann': [0, 0, 0, 0], 'Ben': [0, 0, 0, 0]}; run('Two', 'Ben').communicate(); reasons = set()
     for n in range(GAMES):
+        at = [f'{top}/{q}/{f}' for q in ('One', 'Two') for f in ('gate', 'at', 'refused')]
+        if n % 2: [open(f, 'w').close() for f in at if f.endswith('gate')]
         a, b = run('One', 'Ann', 'offer', 'Ben', 'rb'[n & 1], 'play'), run('Two', 'Ben', 'accept', 'play')
-        if n % 2:                                                    # the server goes away in the middle, and comes back
-            while not any(m[0].count(' ') >= 10 for m in hub.sql('SELECT moves FROM turns WHERE state=1')):
-                time.sleep(.02)
-            hub.stop(); time.sleep(3); hub.srv = T.match_hub.make_server({'port': port, 'database': hub.dir.name + '/m.sqlite', 'score_config': hub.dir.name + '/scores.json'}); T.threading.Thread(target=hub.srv.serve_forever, daemon=True).start()
-        x, y = a.communicate(timeout=150)[0], b.communicate(timeout=150)[0]; print(x.strip().splitlines()[-1], '|', y.strip().splitlines()[-1], flush=True)
+        if n % 2:                                                    # the server goes away with a move about to be made, and comes back
+            def until(name):
+                end = time.time() + 90
+                while not any(os.path.exists(f) for f in at if f.endswith(name)):
+                    assert time.time() < end, f'no {name}'; time.sleep(.02)
+            until('at'); hub.stop(); [os.path.exists(f) and os.remove(f) for f in at]; until('refused'); time.sleep(3)
+            [os.path.exists(f) and os.remove(f) for f in at]; hub.srv = T.match_hub.make_server({'port': port, 'database': hub.dir.name + '/m.sqlite', 'score_config': hub.dir.name + '/scores.json'}); T.threading.Thread(target=hub.srv.serve_forever, daemon=True).start()
+        x, y = a.communicate(timeout=420)[0], b.communicate(timeout=420)[0]; print(x.strip().splitlines()[-1], '|', y.strip().splitlines()[-1], flush=True)
         r = [dict(re.findall(r'(\w+) (-?\d+)', z.split('over ', 1)[1].join(['over ', '']))) for z in (x, y)]
         assert a.returncode == b.returncode == 0 and all(q['over'] == '1' for q in r), (x, y)
         for k in ('why', 'winner', 'plies', 'points'): assert r[0][k] == r[1][k], (k, x, y)
