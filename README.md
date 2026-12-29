@@ -1,7 +1,7 @@
 # ANetCHECKERS 2.0
 
 **Checkers for BBS systems** - by StingRay, A-Net Online BBS
-(telnet `bbs.a-net.online:1337`, web `a-net.fyi`)
+
 
 ![ANetCHECKERS](docs/images/title.png)
 
