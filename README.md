@@ -1,0 +1,76 @@
+# ANetCHECKERS 2.0
+
+**Checkers for BBS systems** - by StingRay, A-Net Online BBS
+(telnet `bbs.a-net.online:1337`, web `a-net.fyi`)
+
+![ANetCHECKERS](docs/images/title.png)
+
+| | |
+|---|---|
+| ![The board in HD](docs/images/board.png) | ![24-bit color](docs/images/board-24bit.png) |
+| The board in HD (SyncTERM 2.0) | The same game in 24-bit color |
+| ![The Daily Challenge](docs/images/daily.png) | ![A match](docs/images/match.png) |
+| The Daily Challenge | A live match between two BBSes |
+
+- **Six computer players**, from Rookie to Master, with hints and take-backs in
+  practice games.
+- **Matches between callers, on your BBS or between BBSes:** live, or a move at a
+  time over days, with chat.
+- **Daily Challenge:** three winning shots to find, the same on every BBS.
+- **InterBBS leaderboards** through the A-Net Score Hub: career, best day, and
+  today's challenge.
+- **HD board, music and sounds** in SyncTERM 2.0; 24-bit, 256 and 16 colors
+  everywhere else.
+- **Live radio while you play:** SyncTERM callers can turn on A-Net's radio station.
+- Mouse, arrows, or typed moves (`c3d4`). Legal moves and forced jumps are shown.
+- **Every move is saved.** A dropped call loses nothing.
+- One program, nothing else to install. Windows 32- and 64-bit, Linux x86-64,
+  Raspberry Pi (ARM64), FreeBSD and macOS. DOOR32.SYS and every other drop file
+  [OpenDoors](https://github.com/RealDeuce/OpenDoors) understands.
+
+## Installing
+
+Get the file for your system from the
+[releases](https://github.com/anetonline/acheckers/releases), unpack it into a
+folder of its own, and point your BBS at it:
+
+    anetcheckers -D path/to/door32.sys
+    anetcheckers -L                             try it in your own terminal
+    anetcheckers -hub enroll "Your BBS Name"    join the leaderboards and matches (optional)
+
+| Document | For |
+|---|---|
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Sysops: Synchronet, Mystic, ENiGMA and others; upgrading |
+| [docs/INTERBBS_SETUP.md](docs/INTERBBS_SETUP.md) | Sysops: scores and matches between BBSes, and what everything is worth |
+| [docs/PLAYING.md](docs/PLAYING.md) | Players: moves, rules, matches |
+| [docs/BUILDING.md](docs/BUILDING.md) | Building from source |
+
+**Upgrading from 1.0:** replace the program. Points, saved games and matches in
+progress carry over.
+
+## What's new in 2.0
+
+- New HD, 24-bit and 256-color boards, music, sounds and mouse.
+- A new computer player with six levels (there were three).
+- Matches are live when both players are on, with chat, and reach other BBSes.
+- The Daily Challenge, and its InterBBS board.
+- Games are saved after every move, not only when you ask.
+
+Fixed:
+
+- Resigning on purpose, over and over, no longer hands somebody points.
+- A match can no longer be started, and claimed two weeks later, against a name
+  that doesn't exist.
+- The same position three times is now a draw in matches too.
+- Hanging up no longer takes back a move you regret.
+- Names that start with a digit can be challenged.
+- The matches page shows all your matches, not just the first 15.
+
+Never commit `hub/sync.json`, player data or `data/`.
+
+## License
+
+ANetCHECKERS is released under the MIT license, copyright (c) 2026 Jerry Reed
+(StingRay): see [LICENSE](LICENSE). OpenDoors is under the GNU LGPL 2.1: see
+[THIRD-PARTY.txt](THIRD-PARTY.txt). All art, music and sounds were made for this
+game.

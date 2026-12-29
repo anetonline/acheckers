@@ -1,0 +1,10 @@
+build*/
+releases/
+from-pc/
+dev/
+/data/
+/hub/*
+!/hub/match_hub.py
+*.sqlite
+anetcheckers.cfg
+__pycache__/
