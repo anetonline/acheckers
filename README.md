@@ -49,6 +49,15 @@ folder of its own, and point your BBS at it:
 **Upgrading from 1.0:** replace the program. Points, saved games and matches in
 progress carry over.
 
+## What's new in 2.0.2
+
+- **Faster:** each screen update goes out at once, instead of waiting for the caller's
+  computer to confirm the one before.
+- **Windows:** faster for callers. The game no longer draws everything a second time
+  in the window on the BBS computer, so that window stays blank during a call.
+- If the BBS gave the caller's speed as 0 in DOOR32.SYS, the game ran on the BBS
+  computer's own screen and the caller saw nothing. It now goes to the caller.
+
 ## What's new in 2.0.1
 
 - **Synchronet sysops can install it with one command**: the package now has an

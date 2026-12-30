@@ -4,7 +4,7 @@
 # directory is missing is skipped.  Usage: util/make_release.sh [version]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VER="${1:-2.0.1}"
+VER="${1:-2.0.2}"
 NAME="anetcheckers_v$VER"
 REL="releases/$NAME"
 rm -rf "$REL"
