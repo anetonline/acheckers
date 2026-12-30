@@ -80,10 +80,12 @@ anetcheckers: {
         cmd: /path/to/anetcheckers/anetcheckers
         args: [ "-D", "{dropFilePath}" ]
         cwd: /path/to/anetcheckers
-        io: socket
+        io: stdio
     }
 }
 ```
+
+It has to be `io: stdio`: with `io: socket`, callers see a blank screen.
 
 ### Other BBS software
 
