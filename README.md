@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | ![The board in HD](docs/images/board.png) | ![24-bit color](docs/images/board-24bit.png) |
-| The board in HD (SyncTERM 2.0) | The same game in 24-bit color |
+| The board in HD (SyncTERM 1.10+, RGTerm) | The same game in 24-bit color |
 | ![The Daily Challenge](docs/images/daily.png) | ![A match](docs/images/match.png) |
 | The Daily Challenge | A live match between two BBSes |
 
@@ -20,7 +20,8 @@
 - **Daily Challenge:** three winning shots to find, the same on every BBS.
 - **InterBBS leaderboards** through the A-Net Score Hub: career, best day, and
   today's challenge.
-- **HD board, music and sounds** in SyncTERM 2.0; 24-bit, 256 and 16 colors
+- **HD board, music and sounds** in SyncTERM and RGTerm (HD from
+  SyncTERM 1.10, music from 2.0); 24-bit, 256 and 16 colors
   everywhere else.
 - **Live radio while you play:** SyncTERM callers can turn on A-Net's radio station.
 - Mouse, arrows, or typed moves (`c3d4`). Legal moves and forced jumps are shown.
@@ -48,6 +49,14 @@ folder of its own, and point your BBS at it:
 
 **Upgrading from 1.0:** replace the program. Points, saved games and matches in
 progress carry over.
+
+## What's new in 2.0.3
+
+- HD now works in SyncTERM 1.10a and in RGTerm too, not only in SyncTERM 2.0.
+- Fixes for a player who is on two nodes at once: the newest call carries on, and the
+  older one says so and stops. Nobody gets locked out.
+- On a slow line a caller no longer misses out on HD, sound and music because the
+  terminal's answer came late.
 
 ## What's new in 2.0.2
 

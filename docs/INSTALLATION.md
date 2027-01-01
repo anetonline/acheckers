@@ -7,12 +7,12 @@ Unpack the archive for your system into a folder of its own, for example
 
 | Archive | Use on |
 |---|---|
-| `anetcheckers_v2.0.2_linux-x64-static.tar.gz` | 64-bit Linux (any distribution - no libraries needed) |
-| `anetcheckers_v2.0.2_linux-arm64-pi.tar.gz` | Raspberry Pi 3 or newer running 64-bit Raspberry Pi OS, other ARM64 Linux |
-| `anetcheckers_v2.0.2_win64.zip` | 64-bit Windows |
-| `anetcheckers_v2.0.2_win32.zip` | 32-bit Windows, or if the 64-bit one won't start |
-| `anetcheckers_v2.0.2_freebsd-x64.tar.gz` | 64-bit FreeBSD 14 or newer (no libraries needed) |
-| `anetcheckers_v2.0.2_macos.tar.gz` | macOS 11 or newer, Apple silicon or Intel |
+| `anetcheckers_v2.0.3_linux-x64-static.tar.gz` | 64-bit Linux (any distribution - no libraries needed) |
+| `anetcheckers_v2.0.3_linux-arm64-pi.tar.gz` | Raspberry Pi 3 or newer running 64-bit Raspberry Pi OS, other ARM64 Linux |
+| `anetcheckers_v2.0.3_win64.zip` | 64-bit Windows |
+| `anetcheckers_v2.0.3_win32.zip` | 32-bit Windows, or if the 64-bit one won't start |
+| `anetcheckers_v2.0.3_freebsd-x64.tar.gz` | 64-bit FreeBSD 14 or newer (no libraries needed) |
+| `anetcheckers_v2.0.3_macos.tar.gz` | macOS 11 or newer, Apple silicon or Intel |
 
 On Linux, make sure the program is executable: `chmod +x anetcheckers`.
 
@@ -144,8 +144,8 @@ To leave it out of your BBS, make a file `hub/radio.txt` with the word `off`.
 ## Requirements and notes
 
 - Callers need an ANSI terminal of at least 80x24 with the CP437 character set.
-- **HD** needs SyncTERM 2.0 in an 80-column screen mode with 8- or 9-pixel wide
-  characters. Options says so when only the mode is wrong.
+- **HD** needs SyncTERM 1.10 or newer, or RGTerm, in an 80-column screen mode with
+  8- or 9-pixel wide characters. Music needs SyncTERM 2.0 or RGTerm. Options says so when only the mode is wrong.
 - Only what changes is sent, so a game is comfortable on a slow line.
 - The caller's time limit is enforced by OpenDoors, and a caller who does
   nothing for ten minutes is sent back to the BBS. Every move is already saved.
