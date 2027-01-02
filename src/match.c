@@ -42,8 +42,10 @@ static Match *load(int *n)
     static char line[MATCH_MOVES + 700];
     int cap = 16;
     Match *a = malloc(sizeof *a * (size_t)cap);
-    FILE *f = a ? fopen(PATH, "r") : NULL;
+    int bad = 0;
+    FILE *f = a ? open_kept(PATH, &bad) : NULL;
     *n = 0;
+    if (bad) { free(a); return NULL; }                       /* there but unreadable: nobody gets to store an empty list over it */
     while (f && *n < MATCH_MAX && fgets(line, sizeof line, f)) {
         if (*n == cap) { Match *b = realloc(a, sizeof *a * (size_t)(cap * 2)); if (!b) break; a = b; cap *= 2; }
         *n += take(line, &a[*n]);

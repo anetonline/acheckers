@@ -49,7 +49,7 @@ void     term_rgb_of(Color c, int rgb[3]);
 
 /* Keys returned by term_key(). Printable keys come back upper-cased. */
 enum { KEY_NONE = 0, KEY_UP = 256, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_ESC, KEY_BKSP,
-       KEY_CLICK, KEY_HOVER };      /* the mouse: at g_mouse_x, g_mouse_y */
+       KEY_CLICK, KEY_HOVER, KEY_PGUP, KEY_PGDN };      /* the mouse: at g_mouse_x, g_mouse_y */
 
 /* What the caller's terminal said about itself (see caps.c). */
 typedef struct {

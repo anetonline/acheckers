@@ -160,6 +160,28 @@ def old_save(name, pieces, level):                      # the way 1.0.2 wrote th
         f.write("ANETCHECKERS 1\nplayer=%s\npos=%s r 0\ncolor=r\nlevel=%d\nply=9\n" % (name, "".join(board), level))
 
 
+saves = os.path.join(os.path.dirname(os.path.abspath(sys.argv[-1])), "draw-saves")        # tests/draw_saves.c, when it's built
+if os.path.exists(saves):
+    print("the computer and a draw")
+    os.makedirs(os.path.join(data, "saves"), exist_ok=True)
+    subprocess.run([saves], cwd=home, check=True)
+    for who, want in (("Ahead", "agreed"), ("Behind", "wants to play on")):        # it takes one when it's losing, not when it's winning
+        c = Call(cmd, name=who)
+        c.until("any key|ontinue|Play the computer", 20, "in")
+        c.enter()
+        c.key(b"C")
+        c.until("PgUp: more", 15, "the game goes on, with more moves than fit")
+        c.key(b"\x1b[5~")
+        c.until("PgDn", 10, "the move list scrolled back")
+        c.key(b"\x1b[6~")
+        c.until("more", 10, "and forth")
+        c.key(b"M")
+        c.until("Offer a draw", 10, "the menu")
+        c.key(b"O")
+        c.until(want, 15, who + ": " + want)
+        c.hang_up()
+    shutil.rmtree(data)                               # its points aren't for the tests below
+
 print("plain ANSI")
 c = Call(cmd)
 c.enter()

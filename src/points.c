@@ -4,6 +4,7 @@
 #endif
 #include "points.h"
 #include "scorehub.h"
+#include "files.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,12 +48,13 @@ static int lock_points(void)
 }
 static void unlock_points(void) { RMDIR(LOCK_DIR); }
 
+/* -1: there but unreadable, and then nothing may be saved */
 static int load_rows(PointsRow *rows, int max)
 {
-    FILE *f = fopen(POINTS_PATH, "r");
+    int n = 0, bad;
+    FILE *f = open_kept(POINTS_PATH, &bad);
     char line[256];
-    int n = 0;
-    if (!f) return 0;
+    if (!f) return bad ? -1 : 0;
     while (n < max && fgets(line, sizeof line, f)) {
         PointsRow *r = &rows[n];
         char *tab = strchr(line, '\t');
@@ -62,6 +64,7 @@ static int load_rows(PointsRow *rows, int max)
         snprintf(r->name, sizeof r->name, "%.63s", line);
         if (sscanf(tab + 1, "%ld %ld %ld %ld %ld %ld %ld", &r->total, &r->day, &r->day_points, &r->wins, &r->draws, &r->losses, &r->best) >= 3) { if (r->best < r->day_points) r->best = r->day_points; n++; }
     }
+    if (ferror(f)) n = -1;
     fclose(f);
     return n;
 }
@@ -132,7 +135,7 @@ void points_vs_computer(const char *player, int difficulty, int outcome)
     int n;
     if (!rows) return;
     if (!lock_points()) { free(rows); return; }
-    n = load_rows(rows, MAX_ROWS);
+    if ((n = load_rows(rows, MAX_ROWS)) < 0) { unlock_points(); free(rows); return; }
     credit(rows, &n, player, points_value_computer(difficulty, outcome), outcome, 1);
     save_rows(rows, n);
     unlock_points();
@@ -145,7 +148,7 @@ void points_match(const char *white, const char *black, int winner, long points)
     int n;
     if (!rows) return;
     if (!lock_points()) { free(rows); return; }
-    n = load_rows(rows, MAX_ROWS);
+    if ((n = load_rows(rows, MAX_ROWS)) < 0) { unlock_points(); free(rows); return; }
     if (winner == 2) { credit(rows, &n, white, points, OUTCOME_DRAW, 1); credit(rows, &n, black, points, OUTCOME_DRAW, 1); }
     else { credit(rows, &n, winner ? black : white, points, OUTCOME_WIN, 1); credit(rows, &n, winner ? white : black, 0, OUTCOME_LOSS, 1); }
     save_rows(rows, n);
@@ -158,17 +161,17 @@ void points_net(const char *player, int outcome, long points, const char *id)
     PointsRow *rows = malloc(sizeof(PointsRow) * MAX_ROWS);
     FILE *f;
     char line[96];
-    int n, had = 0;
+    int n = 0, had = 0;
     if (!rows) return;
     if (!lock_points()) { free(rows); return; }
     if ((f = fopen(POINTS_CREDITED, "r"))) {
         while (!had && fgets(line, sizeof line, f)) { line[strcspn(line, "\r\n")] = 0; had = !strncmp(line, "N:", 2) && !strcmp(line + 2, id); }
         fclose(f);
     }
-    if (!had && (f = fopen(POINTS_CREDITED, "a"))) {        /* the note first: never twice */
+    if (!had && (n = load_rows(rows, MAX_ROWS)) >= 0 && (f = fopen(POINTS_CREDITED, "a"))) {        /* the note first: never twice */
         int ok = fprintf(f, "N:%s\n", id) > 0;
         if (fclose(f)) ok = 0;
-        if (ok) { n = load_rows(rows, MAX_ROWS); credit(rows, &n, player, outcome == OUTCOME_LOSS ? 0 : points, outcome, 1); save_rows(rows, n); }
+        if (ok) { credit(rows, &n, player, outcome == OUTCOME_LOSS ? 0 : points, outcome, 1); save_rows(rows, n); }
     }
     unlock_points();
     free(rows);
@@ -203,7 +206,7 @@ void points_rename(const char *from, const char *to)
     int i, n, changed = 0;
     if (!rows) return;
     if (!lock_points()) { free(rows); return; }
-    n = load_rows(rows, MAX_ROWS);
+    if ((n = load_rows(rows, MAX_ROWS)) < 0) { unlock_points(); free(rows); return; }
     for (i = 0; i < n; i++)
         if (!strcmp(rows[i].name, from)) { snprintf(rows[i].name, sizeof rows[i].name, "%s", to); changed = 1; }
     if (changed) save_rows(rows, n);

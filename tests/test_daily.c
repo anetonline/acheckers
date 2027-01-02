@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 static int worth(const CkGame *g, char side) { int m, k; ck_count(g, side, &m, &k); return m * 2 + k * 3; }
 int main(void)
 {
@@ -35,6 +37,12 @@ int main(void)
     daily_get("Ann", 20270102, &r); assert(!r.streak);
     daily_get("Bob", 20261231, &r); w = r; r.step = PUZZLES; r.score = 300; daily_put(&w, &r); assert(daily_board(20261231, b, 8) == 2 && !strcmp(b[0].name, "Bob"));
     assert(daily_index(20270101) == (daily_index(20261231) + 1) % PUZZLE_DAYS);
+    /* a file that is there but can't be read is left alone */
+    if (geteuid()) {
+        char was[4096] = "", now[4096] = ""; FILE *f = fopen("data/daily.dat", "r"); size_t n = fread(was, 1, sizeof was - 1, f); fclose(f); assert(n > 10);
+        chmod("data/daily.dat", 0); daily_get("Cy", 20261231, &r); w = r; r.step = 1; assert(!daily_put(&w, &r)); daily_rename("Ann", "Zed");
+        chmod("data/daily.dat", 0644); f = fopen("data/daily.dat", "r"); n = fread(now, 1, sizeof now - 1, f); fclose(f); assert(!strcmp(was, now));
+    }
     printf("daily: all good (%d of two moves, %d of three, %d of four)\n", kinds[2], kinds[3], kinds[4]);
     return 0;
 }

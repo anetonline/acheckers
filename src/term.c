@@ -439,6 +439,8 @@ static int ext_key(int scan)
         case OD_KEY_DOWN: return KEY_DOWN;
         case OD_KEY_LEFT: return KEY_LEFT;
         case OD_KEY_RIGHT: return KEY_RIGHT;
+        case OD_KEY_PGUP: return KEY_PGUP;
+        case OD_KEY_PGDN: return KEY_PGDN;
     }
     return KEY_NONE;
 }
@@ -758,6 +760,9 @@ static int escape_sequence(void)
         case 'B': return KEY_DOWN;
         case 'C': return KEY_RIGHT;
         case 'D': return KEY_LEFT;
+        case 'V': return KEY_PGUP;                     /* SyncTERM's; others send 5~ and 6~ */
+        case 'U': return KEY_PGDN;
+        case '~': if (v[0] == 5) return KEY_PGUP; if (v[0] == 6) return KEY_PGDN; break;
     }
     return KEY_NONE;                                   /* F-keys, Home, mouse reports... ignored */
 }

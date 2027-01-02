@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -62,6 +63,12 @@ int main(void)
     for (i = 0; i < 8; i++) if (!fork()) { char a[8], b[8]; srand((unsigned)i); sprintf(a, "a%d", i); sprintf(b, "b%d", i); begin(a, b, id); play_on(id, 12); here_beat(a, id); _exit(0); }
     for (i = 0; i < 8; i++) { int st; wait(&st); assert(WIFEXITED(st) && !WEXITSTATUS(st)); }
     for (i = 0; i < 8; i++) { char a[8]; const char *p; sprintf(a, "a%d", i); id_of(a, id); assert(match_get(id, &M)); for (k = 0, p = M.moves; *p; p++) k += *p == ' '; assert(k == 12); assert(here_is(a, NULL, 0)); here_gone(a); assert(!here_is(a, NULL, 0)); }
+    /* a file that is there but can't be read is left alone */
+    if (geteuid()) {
+        char was[4096] = "", now[4096] = ""; FILE *f = fopen("data/points.dat", "r"); size_t n = fread(was, 1, sizeof was - 1, f); fclose(f); assert(n > 10);
+        chmod("data/points.dat", 0); points_vs_computer("Nobody", 5, OUTCOME_WIN); points_match("Nobody", "Else", 0, 50); points_rename("Nobody", "New"); points_net("Nobody", OUTCOME_WIN, 50, "unread");
+        chmod("data/points.dat", 0644); f = fopen("data/points.dat", "r"); n = fread(now, 1, sizeof now - 1, f); fclose(f); assert(!strcmp(was, now));
+    }
     printf("matches: all good (%d games played out)\n", real);
     return 0;
 }

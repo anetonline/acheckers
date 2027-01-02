@@ -3,13 +3,13 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "files.h"
+#include <errno.h>
 #include <stdint.h>
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
 #include <direct.h>
 #else
-#include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -37,6 +37,24 @@ int replace_file(const char *tmp, const char *path)
 #endif
     remove(tmp);
     return 0;
+}
+
+FILE *open_kept(const char *path, int *bad)
+{
+    int i, e = 0;
+    for (i = 0; i < 20; i++) {
+        FILE *f = fopen(path, "r");
+        if (f) { *bad = 0; return f; }
+        e = errno;
+        if (e == ENOENT) break;
+#ifdef _WIN32
+        Sleep(50);
+#else
+        { struct timespec ts = { 0, 50000000 }; nanosleep(&ts, NULL); }
+#endif
+    }
+    *bad = e != ENOENT;
+    return NULL;
 }
 
 /* The system drops the lock if the door dies, so none is ever left behind. */

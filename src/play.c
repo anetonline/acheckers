@@ -109,6 +109,7 @@ static void side(void)
             scr_put(x + 4 + k * col, 4 + y, b, h + k == g.n - 1 ? ATTR(YELLOW, BLACK) : ATTR(GRAY, BLACK));
         }
     }
+    if (moves > 13) scr_put(x + w - 12, 17, s_scroll ? " PgUp  PgDn " : " PgUp: more ", ATTR(GRAY, BLACK));
     ui_wrap(x, 18, w, 2, s_note, s_note_color);
     scr_fill(x, 20, w, 1, ' ', ATTR(GRAY, BLACK));
     if (s_typed[0]) scr_printf(x, 20, ATTR(WHITE, BLACK), "Move: %s_", s_typed);
@@ -430,7 +431,7 @@ static int menu(void)
         if (s_info.mode == MODE_MATCH) return END_AGREED + 1;
         if (s_info.mode == MODE_TWO) return ask("Do both of you agree to a draw?", "YN") == 'Y' ? END_AGREED + 1 : 0;
         if (g.n < 40) { note(ATTR(GRAY, BLACK), "Too early: ask after move 20."); return 0; }
-        if (!draw_offered()) return END_AGREED + 1;
+        if (draw_offered()) return END_AGREED + 1;
         note(ATTR(LRED, BLACK), "The computer wants to play on."); return 0;
     }
 }
@@ -462,6 +463,7 @@ static int human(CkMove *m)
             if (c < 0 || c > 7) continue;
             s_cur = board_view(r * 8 + c); continue;
         }
+        if (k == KEY_PGUP || k == KEY_PGDN) { s_scroll += k == KEY_PGUP ? 12 : -12; continue; }      /* the moves made; side() keeps it in bounds */
         if (k == KEY_BKSP) { if (s_typed[0]) s_typed[strlen(s_typed) - 1] = 0; continue; }
         if (k == KEY_ESC && s_typed[0]) { s_typed[0] = 0; continue; }
         if (k == KEY_ESC && s_pick >= 0) { let_go(); footer(); continue; }
@@ -507,7 +509,7 @@ static int table(void)                                      /* END_* */
         if (game_result(&g) != CK_ONGOING) return END_BOARD;
         if (!my_turn()) { g_ui_hover = NULL; s_cur = -1; computer(); footer(); continue; }
         k = human(&m);
-        if (k == 1) { make(&m); note(ATTR(GRAY, BLACK), ""); footer(); }
+        if (k == 1) { s_scroll = 0; make(&m); note(ATTR(GRAY, BLACK), ""); footer(); }
         else if (!k || k == 'L') return END_LEFT;
         else if (k == KEY_TICK) { note(ATTR(YELLOW, BLACK), "A caller waits for you: see Matches."); snd_sfx(SFX_TURN); }
         else if (k == '?' && s_info.mode == MODE_COMPUTER) { if (s_info.practice) hint(); else { note(ATTR(GRAY, BLACK), "Hints are for practice games."); snd_sfx(SFX_BAD); } }

@@ -24,12 +24,12 @@ static long number(long day)                                /* days since 1970, 
 }
 int daily_index(long day) { long n = number(day) % PUZZLE_DAYS; return (int)(n < 0 ? n + PUZZLE_DAYS : n); }
 
-static int load(DailyRow *r)
+static int load(DailyRow *r)                                /* -1: there but unreadable */
 {
-    FILE *f = fopen(PATH, "r");
+    int n = 0, at, bad;
+    FILE *f = open_kept(PATH, &bad);
     char line[200];
-    int n = 0, at;
-    if (!f) return 0;
+    if (!f) return bad ? -1 : 0;
     while (n < MAX && fgets(line, sizeof line, f)) {
         DailyRow *p = &r[n];
         line[strcspn(line, "\r\n")] = 0; at = 0;
@@ -37,6 +37,7 @@ static int load(DailyRow *r)
         if (p->step < 0 || p->step > PUZZLES || p->tries < 0) continue;
         snprintf(p->name, sizeof p->name, "%.63s", line + at); n++;
     }
+    if (ferror(f)) n = -1;
     fclose(f);
     return n;
 }
@@ -70,7 +71,7 @@ int daily_put(DailyRow *was, const DailyRow *r)
     void *l = a ? lock_file(LOCK) : NULL;
     int i, n, ok = 0;
     if (l) {
-        n = load(a);
+        if ((n = load(a)) < 0) { unlock_file(l); free(a); return 0; }      /* never write over what can't be read */
         for (i = 0; i < n; i++) if (!strcmp(a[i].name, r->name)) break;
         if (i < n && (a[i].day > r->day || (a[i].day == r->day && !same(&a[i], was)))) { unlock_file(l); free(a); return -1; }
         if (i == MAX) { int k; for (i = k = 0; k < n; k++) if (a[k].day < a[i].day) i = k; }      /* full: the one who was here longest ago */
@@ -98,6 +99,6 @@ void daily_rename(const char *from, const char *to)
     DailyRow *a = malloc(sizeof *a * MAX);
     void *l = a ? lock_file(LOCK) : NULL;
     int i, n;
-    if (l) { n = load(a); for (i = 0; i < n; i++) if (!strcmp(a[i].name, from)) snprintf(a[i].name, sizeof a[i].name, "%s", to); store(a, n); unlock_file(l); }
+    if (l) { if ((n = load(a)) >= 0) { for (i = 0; i < n; i++) if (!strcmp(a[i].name, from)) snprintf(a[i].name, sizeof a[i].name, "%s", to); store(a, n); } unlock_file(l); }
     free(a);
 }
