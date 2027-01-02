@@ -30,8 +30,8 @@ static int s_fresh;                                         /* a new game: its f
 static int mark_read(const char *path, char *out, size_t n) /* 0: no save */
 {
     static char line[256];
-    int start = 1;
-    FILE *f = fopen(path, "r");
+    int start = 1, bad;
+    FILE *f = open_kept(path, &bad);
     out[0] = 0;
     if (!f) return 0;
     while (fgets(line, sizeof line, f)) {
@@ -51,7 +51,8 @@ static void mark_new(char *out, size_t n)
 static int mine(const char *path)
 {
     char m[48];
-    return s_fresh || (mark_read(path, m, sizeof m) && !strcmp(m, s_mark));
+    int there = mark_read(path, m, sizeof m);
+    return s_fresh || file_unread(path) || (there && !strcmp(m, s_mark));      /* can't be read: no reason to send anybody away */
 }
 static int put(const char *player, const Game *g, const GameInfo *info, const char *mark)
 {
@@ -109,10 +110,10 @@ int save_load(const char *player, Game *g, GameInfo *info)
     static Game t;
     char path[128], who[80] = "", pos[CK_FEN_MAX] = "", start[CK_FEN_MAX] = "", now[CK_FEN_MAX];
     GameInfo m = { MODE_COMPUTER, BRAIN_EASY, 0, CK_RED };
-    int old, end = 0;
+    int old, end = 0, bad;
     FILE *f;
     path_of(player, path, sizeof path);
-    if (!(f = fopen(path, "r"))) return 0;
+    if (!(f = open_kept(path, &bad))) return 0;
     if (!fgets(line, sizeof line, f) || strncmp(line, "ANETCHECKERS ", 13)) { fclose(f); return 0; }
     old = line[13] == '1'; moves[0] = 0;
     while (fgets(line, sizeof line, f)) {
@@ -147,11 +148,11 @@ int save_end(const char *player)
     int ok;
     if (!l) return 0;
     path_of(player, p, sizeof p);
-    if ((ok = mine(p)) != 0) { remove(p); s_fresh = 1; }
+    if ((ok = mine(p)) != 0) { if (!file_unread(p)) remove(p); s_fresh = 1; }
     unlock_file(l);
     return ok;
 }
-int save_exists(const char *player) { static Game g; GameInfo i; return save_load(player, &g, &i); }
+int save_exists(const char *player) { static Game g; GameInfo i; char p[128]; path_of(player, p, sizeof p); return save_load(player, &g, &i) || file_unread(p); }
 void save_rename(const char *from, const char *to)
 {
     static Game g;

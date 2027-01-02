@@ -26,11 +26,12 @@ static void path_of(const char *name, char *out, size_t n)
 
 void prefs_load(const char *name)
 {
+    int bad;
     char path[64], key[32];
     int v;
     FILE *f;
     path_of(name, path, sizeof path);
-    f = fopen(path, "r");
+    f = open_kept(path, &bad);
     if (!f) return;
     while (fscanf(f, "%31s %d", key, &v) == 2) {
         if (!strcmp(key, "colors") && v >= 0 && v < NCOLOR_PREFS) g_prefs.colors = v;

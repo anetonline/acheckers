@@ -50,6 +50,21 @@ folder of its own, and point your BBS at it:
 **Upgrading from 1.0:** replace the program. Points, saved games and matches in
 progress carry over.
 
+## What's new in 2.0.4
+
+- **Wildcat! edition**: ANetCHECKERS can now run on Wildcat! Interactive Net Server
+  too, in a terminal and in a web browser. Thanks to Scott Labrecque (Gnickel), Eat
+  My Shorts!BBS, who made it. It's `anetcheckers_v2.0.2w_wildcat.zip` on the
+  releases page.
+- Draw offers are answered the right way round.
+- The move list scrolls.
+- If the list of players can't be read, the game says so and asks to try again,
+  instead of taking the caller for somebody new.
+- A file that can't be read for a moment (a backup, a virus scanner, another node)
+  is tried again, and never replaced by an empty one. Players, scores and settings
+  stay as they were.
+- `THIRD-PARTY.txt` now lists everything built into the program.
+
 ## What's new in 2.0.3
 
 - HD now works in SyncTERM 1.10a and in RGTerm too, not only in SyncTERM 2.0.
